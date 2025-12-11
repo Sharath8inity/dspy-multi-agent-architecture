@@ -1,0 +1,5 @@
+dspy
+python-dotenv
+langfuse
+openinference-instrumentation-dspy
+
