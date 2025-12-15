@@ -1,57 +1,15 @@
 from __future__ import annotations
-
+import json
 import os
 from typing import Dict, Optional
-
 import dspy
 from dotenv import load_dotenv
-
-from research.agents import BackgroundAgent, LiteratureAgent, MethodologyAgent, WritingAgent
-from research.observability import langfuse_tracing
-from research.routing import route_with_handoff
+from agents.main import TopLevelModule
+from observability import langfuse_tracing
+from routing import route_with_handoff
 
 load_dotenv(override=True)
 dspy.configure(lm=dspy.LM("gemini/gemini-2.5-flash-lite", api_key=os.getenv("GOOGLE_API_KEY")), temperature=0, reasoning_effort="low")
-
-
-class ResearchBotModule(dspy.Module):
-    """Top-level router that coordinates the research agents with handoffs."""
-
-    def __init__(self):
-        super().__init__()
-        self.modules: Dict[str, dspy.Module] = {
-            "background": BackgroundAgent(),
-            "literature": LiteratureAgent(),
-            "methodology": MethodologyAgent(),
-            "writing": WritingAgent(),
-        }
-        self.context_sources: Dict[str, Optional[str]] = {
-            "background": "",
-            "literature": "",
-            "methodology": "",
-            "writing": "",
-        }
-        self.active_module_name: Optional[str] = None
-
-    def forward(
-        self,
-        user_input: str,
-        history: Optional[dspy.History] = None,
-        active_module_name: Optional[str] = None,
-    ):
-        if active_module_name:
-            self.active_module_name = active_module_name
-
-        result, updated_module = route_with_handoff(
-            user_input=user_input,
-            history=history,
-            modules=self.modules,
-            active_module_name=self.active_module_name,
-        )
-        self.active_module_name = updated_module
-        self.output = result
-        return result
-
 
 class ResearchCLI:
     """Simple CLI loop for multi-turn research conversations."""
@@ -59,11 +17,16 @@ class ResearchCLI:
     EXIT_KEYWORDS = {"exit", "quit", "bye", "goodbye", "close", "stop"}
 
     def __init__(self):
-        self.chatbot = ResearchBotModule()
+        self.chatbot = TopLevelModule()
         self.history = dspy.History(messages=[])
         self.user_id = os.getenv("USER_ID") or "research-cli"
         self.session_id = os.getenv("SESSION_ID", "research-cli")
         self.model_name = "gemini/gemini-2.5-flash-lite"
+
+        # Ensure the JSONL log file exists so downstream tooling can rely on it.
+        if not os.path.exists("data.jsonl"):
+            with open("data.jsonl", "w", encoding="utf-8") as f:
+                f.write("")
 
     def run(self) -> None:
         print("🧪 Research CLI ready. Type 'exit' to quit.")
@@ -113,8 +76,23 @@ class ResearchCLI:
             }
         )
 
+        # Persist turn data to JSONL for offline analysis.
+        try:
+            user_input_history = [m.get("user_input", "") for m in self.history.messages]
+            record = {
+                "session_id": self.session_id,
+                "user_input_history": user_input_history,
+                "response_to_user": assistant_reply,
+                "handoff_agent": handoff_agent,
+            }
+            with open("data.jsonl", "a", encoding="utf-8") as f:
+                f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        except Exception:
+            # Logging failures should never crash the CLI.
+            pass
+
     def _announce_active_agent(self) -> None:
-        label = self.chatbot.active_module_name or "background"
+        label = self.chatbot.active_module_name or "food"
         print(f"\n🎯 Active agent: {label}")
 
 

@@ -19,7 +19,7 @@ def route_with_handoff(
         prediction = module(user_input=user_input, history=history)
         return target_name, prediction
 
-    current_module = active_module_name or "background"
+    current_module = active_module_name or "food"
     current_module, prediction = _call_module(current_module)
 
     requested_handoff = getattr(prediction, "handoff_agent", "") or ""
