@@ -1,16 +1,5 @@
 from __future__ import annotations
-
 import dspy
-
-from tools import evaluate_wolfram_expression
-
-
-def _wolfram_tool(expression: str) -> str:
-    """Helper that returns Wolfram evaluation results as a string for ReAct traces."""
-    result = evaluate_wolfram_expression(expression)
-    return str(result["result"])
-
-
 
 class MathAgent(dspy.Signature):
     """Signature for the math agent: symbolic algebra, calculus, and numeric work."""
@@ -38,10 +27,7 @@ class MathModule(dspy.Module):
 
     def __init__(self):
         super().__init__()
-        self.tools = [
-            dspy.Tool(_wolfram_tool),
-        ]
-        self.strategy = dspy.ReAct(MathAgent, tools=self.tools, max_iters=1)
+        self.strategy = dspy.Predict(MathAgent)
 
     def forward(self, user_input: str, history: dspy.History):
         prediction = self.strategy(user_input=user_input, history=history)

@@ -39,7 +39,9 @@ def route_with_handoff(
 
     result = {
         "response_to_user": response_text,
-        "continuation": continuation
+        "continuation": continuation,
+        "handoff_agent": handoff_agent,
+        "active_module": current_module or "",
     }
 
     if response_text:

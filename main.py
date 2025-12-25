@@ -1,6 +1,7 @@
 from __future__ import annotations
 import json
 import os
+import uuid
 from typing import Dict
 import dspy
 from dotenv import load_dotenv
@@ -22,7 +23,7 @@ class ResearchCLI:
         self.chatbot = TopLevelModule()
         self.history = dspy.History(messages=[])
         self.user_id = os.getenv("USER_ID") or "research-cli"
-        self.session_id = os.getenv("SESSION_ID", "research-cli")
+        self.session_id = uuid.uuid4().hex
         self.model_name = "gemini/gemini-2.5-flash-lite"
 
         # Ensure the JSONL log file exists so downstream tooling can rely on it.
