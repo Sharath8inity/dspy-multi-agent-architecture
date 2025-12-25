@@ -17,7 +17,11 @@ class FoodAgent(dspy.Signature):
         desc="Concrete food-related advice or answer; keep it concise and actionable."
     )
     handoff_agent: str = dspy.OutputField(
-        desc="Name of another agent to hand off to when the request fits them better (empty string otherwise)."
+        desc=(
+            "If another specialist should take over, return one of {'literature','math','writing'}; "
+            "otherwise return ''. Choose 'math' for quantitative work, 'literature' for research framing, "
+            "and 'writing' for drafting/editing."
+        )
     )
 
 
@@ -26,7 +30,8 @@ class FoodModule(dspy.Module):
 
     def __init__(self):
         super().__init__()
-        self.strategy = dspy.ReAct(FoodModule, max_iters=3)
+        # Use the signature class in ReAct, not this module class.
+        self.strategy = dspy.Predict(FoodAgent)
 
     def forward(self, user_input: str, history: dspy.History):
         prediction = self.strategy(user_input=user_input, history=history)

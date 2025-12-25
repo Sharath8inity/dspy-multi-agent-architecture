@@ -26,7 +26,8 @@ class WeatherModule(dspy.Module):
 
     def __init__(self):
         super().__init__()
-        self.strategy = dspy.ReAct(WeatherModule, max_iters=3)
+        # Use the signature class in ReAct, not this module class.
+        self.strategy = dspy.Predict(WeatherAgent)
 
     def forward(self, user_input: str, history: dspy.History):
         prediction = self.strategy(user_input=user_input, history=history)

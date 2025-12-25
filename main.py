@@ -1,15 +1,17 @@
 from __future__ import annotations
 import json
 import os
-from typing import Dict, Optional
+from typing import Dict
 import dspy
 from dotenv import load_dotenv
 from agents.main import TopLevelModule
 from observability import langfuse_tracing
-from routing import route_with_handoff
 
 load_dotenv(override=True)
-dspy.configure(lm=dspy.LM("gemini/gemini-2.5-flash-lite", api_key=os.getenv("GOOGLE_API_KEY")), temperature=0, reasoning_effort="low")
+gemini_config = dspy.LM("gemini/gemini-2.5-flash-lite", api_key=os.getenv("GOOGLE_API_KEY"), temperature=0, reasoning_effort="low")
+ollama_config = dspy.LM("ollama/gpt-oss:20b", api_base=os.getenv("OLLAMA_API_BASE"), temperature=0)
+
+dspy.configure(lm=gemini_config)
 
 class ResearchCLI:
     """Simple CLI loop for multi-turn research conversations."""
@@ -92,7 +94,7 @@ class ResearchCLI:
             pass
 
     def _announce_active_agent(self) -> None:
-        label = self.chatbot.active_module_name or "food"
+        label = self.chatbot.active_module_name or "none"
         print(f"\n🎯 Active agent: {label}")
 
 

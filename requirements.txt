@@ -3,3 +3,4 @@ python-dotenv
 langfuse
 openinference-instrumentation-dspy
 exa_py
+wolframclient

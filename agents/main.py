@@ -1,19 +1,24 @@
 from __future__ import annotations
 from typing import Dict, Optional
 import dspy
-from agents import FoodAgent, LiteratureAgent, MethodologyAgent, WritingAgent
+from agents.sub_agents.food import FoodModule
+from agents.sub_agents.literature import LiteratureModule
+from agents.sub_agents.math import MathModule
+from agents.sub_agents.writing import WritingModule
 from routing import route_with_handoff
 
-class MainModule(dspy.Module):
+
+class TopLevelModule(dspy.Module):
     """Top-level router that coordinates the research agents with handoffs."""
 
     def __init__(self):
         super().__init__()
+        # Use module classes (wrapping ReAct over signatures) as the routed agents.
         self.modules: Dict[str, dspy.Module] = {
-            "food": FoodAgent(),
-            "literature": LiteratureAgent(),
-            "methodology": MethodologyAgent(),
-            "writing": WritingAgent(),
+            "food": FoodModule(),
+            "literature": LiteratureModule(),
+            "math": MathModule(),
+            "writing": WritingModule(),
         }
         self.active_module_name: Optional[str] = None
 

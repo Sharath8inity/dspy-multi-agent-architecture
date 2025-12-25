@@ -17,7 +17,10 @@ class LiteratureAgent(dspy.Signature):
         desc="Summary, explanation, or citation-style output related to literature."
     )
     handoff_agent: str = dspy.OutputField(
-        desc="Name of another agent to hand off to when more appropriate (empty string otherwise)."
+        desc=(
+            "If another specialist should take over, return one of {'food','math','writing'}; otherwise return ''. "
+            "Choose 'math' for quantitative analysis, 'writing' for drafting/polish, and 'food' for nutrition topics."
+        )
     )
 
 
@@ -26,7 +29,8 @@ class LiteratureModule(dspy.Module):
 
     def __init__(self):
         super().__init__()
-        self.strategy = dspy.ReAct(LiteratureModule, max_iters=3)
+        # Use the signature class in ReAct, not this module class.
+        self.strategy = dspy.Predict(LiteratureAgent)
 
     def forward(self, user_input: str, history: dspy.History):
         prediction = self.strategy(user_input=user_input, history=history)

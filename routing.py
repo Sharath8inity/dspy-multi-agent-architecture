@@ -22,9 +22,14 @@ def route_with_handoff(
     current_module = active_module_name or "food"
     current_module, prediction = _call_module(current_module)
 
-    requested_handoff = getattr(prediction, "handoff_agent", "") or ""
+    requested_handoff = (getattr(prediction, "handoff_agent", "") or "").strip()
     if requested_handoff and requested_handoff != current_module:
-        current_module, prediction = _call_module(requested_handoff)
+        if requested_handoff in modules:
+            current_module, prediction = _call_module(requested_handoff)
+        else:
+            # Invalid handoff target; ignore to keep the conversation alive.
+            setattr(prediction, "handoff_agent", "")
+            requested_handoff = ""
 
     response_text = getattr(prediction, "response_to_user", "")
     handoff_agent = getattr(prediction, "handoff_agent", "") or ""

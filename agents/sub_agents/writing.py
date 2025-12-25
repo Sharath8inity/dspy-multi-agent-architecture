@@ -17,7 +17,11 @@ class WritingAgent(dspy.Signature):
         desc="Drafted or revised text, or clear writing guidance."
     )
     handoff_agent: str = dspy.OutputField(
-        desc="Name of another agent to hand off to when more appropriate (empty string otherwise)."
+        desc=(
+            "If another specialist should take over, return one of {'food','literature','math'}; otherwise return ''. "
+            "Choose 'math' when equations or quantitative steps are needed, 'literature' for prior-work research, "
+            "and 'food' for nutrition/cooking questions."
+        )
     )
 
 
@@ -26,7 +30,8 @@ class WritingModule(dspy.Module):
 
     def __init__(self):
         super().__init__()
-        self.strategy = dspy.ReAct(WritingModule, max_iters=3)
+        # Use the signature class in ReAct, not this module class.
+        self.strategy = dspy.Predict(WritingAgent)
 
     def forward(self, user_input: str, history: dspy.History):
         prediction = self.strategy(user_input=user_input, history=history)
