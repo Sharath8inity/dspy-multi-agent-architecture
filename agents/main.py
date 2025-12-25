@@ -1,10 +1,10 @@
 from __future__ import annotations
 from typing import Dict, Optional
 import dspy
+from agents.sub_agents.catch_all import CatchAllModule
 from agents.sub_agents.food import FoodModule
 from agents.sub_agents.literature import LiteratureModule
-from agents.sub_agents.math import MathModule
-from agents.sub_agents.writing import WritingModule
+from agents.sub_agents.news import NewsModule
 from routing import route_with_handoff
 
 
@@ -15,10 +15,10 @@ class TopLevelModule(dspy.Module):
         super().__init__()
         # Use module classes (wrapping ReAct over signatures) as the routed agents.
         self.modules: Dict[str, dspy.Module] = {
+            "catchall": CatchAllModule(),
             "food": FoodModule(),
             "literature": LiteratureModule(),
-            "math": MathModule(),
-            "writing": WritingModule(),
+            "news": NewsModule(),
         }
         self.active_module_name: Optional[str] = None
 

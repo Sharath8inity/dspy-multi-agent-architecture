@@ -18,8 +18,8 @@ class LiteratureAgent(dspy.Signature):
     )
     handoff_agent: str = dspy.OutputField(
         desc=(
-            "If another specialist should take over, return one of {'food','math','writing'}; otherwise return ''. "
-            "Choose 'math' for quantitative analysis, 'writing' for drafting/polish, and 'food' for nutrition topics."
+            "If another specialist should take over, return one of {'catchall','food','news'}; otherwise return ''. "
+            "Choose 'catchall' for conversational replies, 'food' for nutrition topics, and 'news' for current events."
         )
     )
 

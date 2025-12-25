@@ -18,9 +18,9 @@ class FoodAgent(dspy.Signature):
     )
     handoff_agent: str = dspy.OutputField(
         desc=(
-            "If another specialist should take over, return one of {'literature','math','writing'}; "
-            "otherwise return ''. Choose 'math' for quantitative work, 'literature' for research framing, "
-            "and 'writing' for drafting/editing."
+            "If another specialist should take over, return one of {'catchall','literature','news'}; "
+            "otherwise return ''. Choose 'catchall' for general greetings/feedback, 'literature' for research framing, "
+            "and 'news' for current events context."
         )
     )
 
