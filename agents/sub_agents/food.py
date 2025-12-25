@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import dspy
-
+from tools import load_product_details
 
 class FoodAgent(dspy.Signature):
     """Signature for the food agent: recipes, meal ideas, nutrition, and cooking help."""
@@ -30,8 +30,11 @@ class FoodModule(dspy.Module):
 
     def __init__(self):
         super().__init__()
+        self.tools = [
+            dspy.Tool(load_product_details),
+        ]
         # Use the signature class in ReAct, not this module class.
-        self.strategy = dspy.Predict(FoodAgent)
+        self.strategy = dspy.ReAct(FoodAgent, tools=self.tools, max_iters=2)
 
     def forward(self, user_input: str, history: dspy.History):
         prediction = self.strategy(user_input=user_input, history=history)
