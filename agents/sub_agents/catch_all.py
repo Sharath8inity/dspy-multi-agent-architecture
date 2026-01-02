@@ -7,7 +7,7 @@ class CatchAllAgent(dspy.Signature):
     """Signature for the catch-all agent: greetings, feedback, and general chit-chat."""
 
     user_input: str = dspy.InputField(
-        desc="User message that is conversational, contains feedback, or doesn't match another specialist."
+        desc="Conversational or meta message (gratitude, feedback, small talk) that clearly is NOT a specialist request."
     )
     history: dspy.History = dspy.InputField(
         desc="Running conversation history (dspy.History). Use it to keep tone consistent."
@@ -18,9 +18,8 @@ class CatchAllAgent(dspy.Signature):
     )
     handoff_agent: str = dspy.OutputField(
         desc=(
-            "If the message really needs another specialist, return one of {'food','literature','news'}; "
-            "otherwise return ''. Choose 'news' for current events, 'literature' for research framing, and "
-            "'food' for culinary requests."
+            "If the conversation actually needs a specialist, return the exact module name in {'food','literature','news'}; "
+            "otherwise return ''. Base the choice on the user's intent, not keywords."
         )
     )
 

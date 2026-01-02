@@ -15,10 +15,10 @@ class TopLevelModule(dspy.Module):
         super().__init__()
         # Use module classes (wrapping ReAct over signatures) as the routed agents.
         self.modules: Dict[str, dspy.Module] = {
-            "catchall": CatchAllModule(),
             "food": FoodModule(),
             "literature": LiteratureModule(),
             "news": NewsModule(),
+            "catchall": CatchAllModule(),
         }
         self.active_module_name: Optional[str] = None
 
@@ -28,6 +28,8 @@ class TopLevelModule(dspy.Module):
         history: Optional[dspy.History] = None,
         active_module_name: Optional[str] = None,
     ):
+        """Route the query to a single sub-module based on context and history."""
+        # If a specific module is forced, use it; otherwise use the current active module
         if active_module_name:
             self.active_module_name = active_module_name
 

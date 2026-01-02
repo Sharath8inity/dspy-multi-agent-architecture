@@ -75,18 +75,15 @@ class ResearchCLI:
             {
                 "user_input": query,
                 "response_to_user": assistant_reply,
-                "active_module": response.get("active_module", ""),
+                "handoff_agent": handoff_agent,
             }
         )
 
         # Persist turn data to JSONL for offline analysis.
         try:
-            user_input_history = [m.get("user_input", "") for m in self.history.messages]
             record = {
                 "session_id": self.session_id,
-                "user_input_history": user_input_history,
-                "response_to_user": assistant_reply,
-                "handoff_agent": handoff_agent,
+                "messages": self.history.messages,
             }
             with open("data.jsonl", "a", encoding="utf-8") as f:
                 f.write(json.dumps(record, ensure_ascii=False) + "\n")

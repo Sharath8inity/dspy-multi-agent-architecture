@@ -29,7 +29,6 @@ class LiteratureModule(dspy.Module):
 
     def __init__(self):
         super().__init__()
-        # Use the signature class in ReAct, not this module class.
         self.strategy = dspy.Predict(LiteratureAgent)
 
     def forward(self, user_input: str, history: dspy.History):

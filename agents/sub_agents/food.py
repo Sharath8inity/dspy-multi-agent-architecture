@@ -7,7 +7,7 @@ class FoodAgent(dspy.Signature):
     """Signature for the food agent: recipes, meal ideas, nutrition, and cooking help."""
 
     user_input: str = dspy.InputField(
-        desc="User question or request about food, cooking, recipes, or nutrition."
+        desc="User question or request about food, cooking methods, ingredients, or nutrition insight."
     )
     history: dspy.History = dspy.InputField(
         desc="Conversation history carried across turns. Provide the running dspy.History instance."
@@ -17,11 +17,7 @@ class FoodAgent(dspy.Signature):
         desc="Concrete food-related advice or answer; keep it concise and actionable."
     )
     handoff_agent: str = dspy.OutputField(
-        desc=(
-            "If another specialist should take over, return one of {'catchall','literature','news'}; "
-            "otherwise return ''. Choose 'catchall' for general greetings/feedback, 'literature' for research framing, "
-            "and 'news' for current events context."
-        )
+        desc="Return '' if you can fully answer the request. Otherwise name the best-fit specialist in {'catchall','literature','news'} based purely on the user's intent (not keywords)."
     )
 
 
@@ -33,8 +29,7 @@ class FoodModule(dspy.Module):
         self.tools = [
             dspy.Tool(load_product_details),
         ]
-        # Use the signature class in ReAct, not this module class.
-        self.strategy = dspy.ReAct(FoodAgent, tools=self.tools, max_iters=2)
+        self.strategy = dspy.ReAct(FoodAgent, tools=self.tools, max_iters=1)
 
     def forward(self, user_input: str, history: dspy.History):
         prediction = self.strategy(user_input=user_input, history=history)

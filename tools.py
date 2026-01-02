@@ -1,7 +1,7 @@
 import json
 import os
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 from urllib import parse, request
 
 from dotenv import load_dotenv
@@ -30,15 +30,20 @@ def web_search_tool(query: str) -> dict:
 def load_product_details(query: str) -> Dict[str, Any]:
     """Call the OpenFoodFacts API to fetch product metadata for a food query."""
 
-    if not query.strip():
-        raise ValueError("Query must be a non-empty string.")
+    search_terms = (query or "").strip()
+    if not search_terms:
+        raise ValueError("query must include a non-empty search term.")
 
-    encoded_query = parse.quote_plus(query)
-    fields = "code,product_name,brands,ingredients_text"
-    url = (
-        "https://world.openfoodfacts.org/api/v2/search"
-        f"?search_terms={encoded_query}&fields={fields}"
-    )
+    params = {
+        "search_terms": search_terms,
+        "fields": "code,product_name,brands,ingredients_text",
+        "search_simple": 1,
+        "action": "process",
+        "json": 1,
+        "page_size": 10,
+    }
+    encoded_params = parse.urlencode(params, safe=",")
+    url = f"https://world.openfoodfacts.org/cgi/search.pl?{encoded_params}"
 
     try:
         with request.urlopen(url, timeout=15) as response:
